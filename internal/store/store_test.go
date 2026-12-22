@@ -416,9 +416,8 @@ func TestStoreRespectsContextCancellation(t *testing.T) {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel() // immediately cancel
-	pool, pg := migrated(t)
-	defer pg.Close()
-	s := pg
+	s, pool := migrated(t)
+	defer pool.Close()
 	// Pass the pre-canceled context to LookupEntities; it must return
 	// context.Canceled immediately without sending any query to PostgreSQL.
 	_, err := s.LookupEntities(ctx, nil)
